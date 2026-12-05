@@ -40,6 +40,10 @@ describe('findMoney + formatLike', () => {
     ['₹1,23,456', '₹1,20,000'],
     // Small amounts keep cents
     ['$0.79', '$0.80'],
+    // The next element's text can follow with no space
+    ['$82.99List: $82.99', '$85List: $85'],
+    ['$47each', '$45each'],
+    ['Save $20Now', 'Save $20Now'],
   ])('%s -> %s', (input, expected) => {
     expect(roundText(input)).toBe(expected);
   });
@@ -57,6 +61,10 @@ describe('findMoney + formatLike', () => {
   it.each([
     ['$1.2M raise'],
     ['$5k'],
+    ['$5K bonus'],
+    ['$3.4bn deal'],
+    ['$1.2 million'],
+    ['$4.37 billion budget'],
     ['$3.459/gal'], // ambiguous: not $3,459
     ['R2-D2'],
     ['Call 555-1234'],
