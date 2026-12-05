@@ -4,3 +4,5 @@ dist/
 .DS_Store
 .env
 .env.*
+# Downloaded or stray zips in the repo root
+/*.zip
