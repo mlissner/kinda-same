@@ -159,6 +159,10 @@ harms every user, so these rules are the strictest in the file.
   release-please uses them to pick the next version and write the changelog:
   `feat` → minor, `fix` → patch, `feat!`/`BREAKING CHANGE` → major. Other
   types don't trigger a release.
+- A PR that changes behavior users can see **MUST** be titled `fix:` or
+  `feat:`, even if it is mostly docs or tests. A `docs:` title on a PR that
+  also fixes a bug means the fix never ships. If that happens, recover with
+  a commit override (see docs/RELEASING.md).
 - You **MUST NOT** edit `version` in `package.json`, `CHANGELOG.md`, or
   `.release-please-manifest.json` by hand. release-please owns them.
 - Merging the release PR publishes to the stores automatically. You **MUST
