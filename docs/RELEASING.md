@@ -23,9 +23,9 @@ Releases are automated. The only manual step is merging a PR.
    - runs the full check and builds the zips from the tag,
    - attaches the Chrome zip, the Firefox zip, a source zip, and build
      provenance to the GitHub release,
-   - uploads to each store whose secrets are configured: Chrome Web Store,
-     Firefox Add-ons (with the source zip), and Edge Add-ons. Unconfigured
-     stores are skipped with a warning.
+   - uploads to each store whose secrets are configured: the Chrome Web
+     Store and Firefox Add-ons (with the source zip). Unconfigured stores
+     are skipped with a warning.
 4. **Store review.** Each store reviews the update; it usually goes live
    within a few hours to a few days. No action is needed unless a store emails
    you.
@@ -57,8 +57,8 @@ no expiring tokens) whose ID and private key are stored as secrets.
   HTTP response. Common causes:
   - The previous version is still in review. Wait for it to finish, then
     re-run the failed job from the Actions tab.
-  - A credential expired. The Edge key expires about every 72 days; see
-    STORE-SETUP.md.
+  - A credential was revoked or deleted. See STORE-SETUP.md to create a
+    new one.
 - **Re-publish without a new version:** stores reject a version number
   they've already seen. Fix forward with a `fix:` commit and a new release.
 - **Pull a bad release:** use each store's dashboard. Chrome's dashboard can

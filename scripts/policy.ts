@@ -98,6 +98,11 @@ for (const [name, range] of Object.entries(pkg.dependencies ?? {})) {
 // 6. The shipped bundles (third-party code included) contain no HTML
 //    injection or dynamic code execution. Needs `npm run build` first; skipped
 //    with a notice if dist/ doesn't exist.
+//
+//    One known exception: Alpine's x-html directive assigns innerHTML. We ship
+//    Alpine unmodified, and the code is unreachable because check 4 forbids
+//    x-html in our templates. It's allowed only in popup.js, only once, and
+//    only as this exact line, so any other occurrence still fails.
 const BUNDLE_FORBIDDEN = /\.innerHTML\s*=|\.outerHTML\s*=|\binsertAdjacentHTML\s*\(|document\.write\s*\(|[^\w.]eval\s*\(|new\s+Function\s*\(/;
 let bundles: string[] = [];
 try {
@@ -105,11 +110,15 @@ try {
 } catch {
   console.log('Note: dist/ not found; run `npm run build` to also check the shipped bundles.');
 }
+const KNOWN_VENDOR_LINE = 'el.innerHTML = value ?? "";';
 for (const file of bundles) {
+  let vendorHits = 0;
   readFileSync(file, 'utf8')
     .split('\n')
     .forEach((line, i) => {
-      if (BUNDLE_FORBIDDEN.test(line)) fail(`${file}:${i + 1}: shipped code contains a forbidden API: ${line.trim().slice(0, 100)}`);
+      if (!BUNDLE_FORBIDDEN.test(line)) return;
+      if (file.endsWith('popup.js') && line.trim() === KNOWN_VENDOR_LINE && ++vendorHits === 1) return;
+      fail(`${file}:${i + 1}: shipped code contains a forbidden API: ${line.trim().slice(0, 100)}`);
     });
 }
 

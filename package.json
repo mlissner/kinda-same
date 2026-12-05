@@ -6,7 +6,7 @@
   "license": "MIT",
   "type": "module",
   "engines": {
-    "node": ">=24"
+    "node": ">=24.15"
   },
   "scripts": {
     "build": "node scripts/build.ts",
@@ -22,7 +22,7 @@
     "@types/jsdom": "30.0.0",
     "@types/node": "26.6.11",
     "esbuild": "0.28.2",
-    "jsdom": "29.1.1",
+    "jsdom": "31.0.1",
     "tailwindcss": "4.3.5",
     "typescript": "7.0.2",
     "vitest": "5.1.2"
