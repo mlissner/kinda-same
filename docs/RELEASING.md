@@ -11,7 +11,14 @@ Releases are automated. The only manual step is merging a PR.
    `chore(main): release X.Y.Z`. It updates on every push to main, and
    weekly (to pick up auto-merged Dependabot fixes). It holds the version
    bump and the generated `CHANGELOG.md` entry.
-3. **Merge the release PR when you want to ship.** Then the Release workflow:
+3. **Merge the release PR when you want to ship.** It will say the required
+   `check` is "expected" and waiting: GitHub doesn't run CI on PRs opened by
+   GitHub Actions itself. (It may also offer to "approve workflows to run";
+   ignore that.) As a repo admin, tick **Merge without waiting for
+   requirements to be met (bypass rules)** and merge. This is safe: the
+   release PR only changes the version and changelog, and the Release
+   workflow runs the full `npm run check` before building, so nothing is
+   published if anything fails. Then the Release workflow:
    - tags `vX.Y.Z` and creates a GitHub release,
    - runs the full check and builds the zips from the tag,
    - attaches the Chrome zip, the Firefox zip, a source zip, and build
@@ -38,6 +45,11 @@ version of each listing is uploaded by hand:
 3. Follow [STORE-SETUP.md](STORE-SETUP.md) to create each listing with those
    zips, then add the API secrets.
 4. From then on, every merged release PR publishes automatically.
+
+If clicking bypass on each release ever gets annoying, the standard fix is
+to run release-please with a GitHub App token instead of `GITHUB_TOKEN`, so
+CI runs on the release PR normally. That needs a GitHub App (one-time setup,
+no expiring tokens) whose ID and private key are stored as secrets.
 
 ## When something goes wrong
 
