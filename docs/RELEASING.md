@@ -24,8 +24,8 @@ Releases are automated. The only manual step is merging a PR.
    you.
 
 Version numbers: `feat` bumps the minor version, `fix` bumps the patch
-version. Before 1.0.0, a breaking change (`feat!:`) bumps the minor version
-too.
+version, and a breaking change (`feat!:`) bumps the major version. The
+first release is 1.0.0.
 
 ## The very first release
 
