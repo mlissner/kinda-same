@@ -1,0 +1,7 @@
+@import 'tailwindcss' source(none);
+@source './popup.html';
+@source './popup.ts';
+
+[x-cloak] {
+  display: none !important;
+}

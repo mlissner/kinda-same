@@ -1,0 +1,38 @@
+# Dependency updates. Minor/patch PRs are auto-merged after CI passes
+# (.github/workflows/dependabot-automerge.yml); majors wait for a human.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    # Only propose versions that have been public for a while.
+    cooldown:
+      default-days: 7
+      semver-major-days: 30
+    # Runtime deps ship to users, so their updates are "fix" (released);
+    # dev deps are "chore" (not released on their own).
+    commit-message:
+      prefix: fix
+      prefix-development: chore
+      include: scope
+    groups:
+      runtime:
+        dependency-type: production
+        update-types: [minor, patch]
+      development:
+        dependency-type: development
+        update-types: [minor, patch]
+    open-pull-requests-limit: 5
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: ci
+    groups:
+      actions:
+        update-types: [minor, patch]
