@@ -36,9 +36,17 @@ jobs:
       # Verify the registry signatures of every installed package.
       - run: npm audit signatures
       - run: npm run check
+      # Upload each zip as-is (archive: false). By default GitHub wraps
+      # artifacts in another zip, and browsers can't load a zip of zips.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: kinda-same-${{ github.sha }}
-          path: dist/*.zip
+          path: dist/kinda-same-chrome-*.zip
+          archive: false
+          if-no-files-found: error
+          retention-days: 30
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          path: dist/kinda-same-firefox-*.zip
+          archive: false
           if-no-files-found: error
           retention-days: 30

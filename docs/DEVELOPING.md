@@ -27,9 +27,20 @@ the page you're testing.
 
 ## Test builds from any branch
 
-Every CI run uploads the built zips as an artifact named
-`kinda-same-<commit sha>`. Open the run in the repo's Actions tab, download
-the artifact, unzip it, and load the unzipped folder as above.
+Every CI run uploads `kinda-same-chrome-X.Y.Z.zip` and
+`kinda-same-firefox-X.Y.Z.zip` as artifacts. Open the run in the repo's
+Actions tab and download one:
+
+- **Firefox:** in `about:debugging`, click **Load Temporary Add-on** and
+  pick the downloaded zip itself.
+- **Chrome:** unzip it, then **Load unpacked** the folder.
+
+For released versions, the same zips are attached to each
+[GitHub release](https://github.com/mlissner/kinda-same/releases).
+
+Watch out for zips of zips. A file like `release.zip` that *contains*
+`kinda-same-*.zip` files is a GitHub download wrapper, not an extension.
+Firefox reports it as corrupt. Open it and use the zip inside.
 
 ## How it works
 
