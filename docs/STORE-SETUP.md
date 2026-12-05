@@ -17,8 +17,9 @@ publish jobs.
 You'll need these files from the first GitHub release (see
 [RELEASING.md](RELEASING.md)): `kinda-same-chrome-X.Y.Z.zip`,
 `kinda-same-firefox-X.Y.Z.zip` and `kinda-same-source-X.Y.Z.zip`. Use the icon
-`src/icons/icon-128.png`. For screenshots, load the extension and capture a
-shop page and the popup.
+`src/icons/icon-128.png`. For screenshots, start from `docs/images/` (see
+its README to regenerate them). The Chrome Web Store wants 1280×800 or
+640×400, so place them on a canvas of that size.
 
 ## Chrome Web Store
 

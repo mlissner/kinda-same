@@ -7,6 +7,20 @@ Kinda Same shows. A $24 difference on an $800 ticket isn't worth your
 attention. A $4.37 widget becomes $4: small prices get small rounding, big
 prices get big rounding.
 
+<table>
+  <tr>
+    <th>Without Kinda Same</th>
+    <th>With Kinda Same</th>
+  </tr>
+  <tr>
+    <td><img src="docs/images/before.png" alt="Flight results showing $778, $802, $849 and $1,340, and products at $189.99, $24.95 and €47,50" width="400"></td>
+    <td><img src="docs/images/after.png" alt="The same results showing $800, $800, $850 and $1,300, and products at $190, $25 and €50" width="400"></td>
+  </tr>
+</table>
+
+The two cheapest flights now look the same, because for most people they
+are: pick the one with the better times.
+
 | You see | Gentle | Normal | Aggressive |
 | --- | --- | --- | --- |
 | $4.37 | $4 | $4 | $4 |
@@ -32,6 +46,11 @@ of the number.
 ## Use
 
 Click the toolbar icon:
+
+<p>
+  <img src="docs/images/popup-light.png" alt="The Kinda Same popup in light mode: on/off switch, Gentle/Normal/Aggressive picker with examples, round at checkout switch, and a Turn off here button for the current site" width="280">
+  <img src="docs/images/popup-dark.png" alt="The same popup in dark mode" width="280">
+</p>
 
 - **On/off.** Turning it off restores the page's original prices immediately.
 - **Rounding:** Gentle, Normal or Aggressive. The popup shows examples.

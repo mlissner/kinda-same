@@ -8,9 +8,13 @@
  * grouping) so the rounded amount looks native on the page.
  */
 
-/** Currency markers that appear before the number: "$12", "CA$ 12", "€12". */
-const PREFIXES = [
-  // Multi-character dollar variants first, so "CA$" wins over "$".
+/**
+ * Currency markers that appear before the number and start with a letter:
+ * "US$12", "CHF 12", "Rs. 12". These must not follow another letter, or we'd
+ * match inside words. Multi-character dollar variants come first, so "CA$"
+ * wins over a bare "$".
+ */
+const WORD_PREFIXES = [
   'US\\$',
   'CA\\$',
   'C\\$',
@@ -21,24 +25,20 @@ const PREFIXES = [
   'S\\$',
   'MX\\$',
   'R\\$',
-  '\\$',
-  '€',
-  '£',
-  '¥',
-  '￥',
-  '₹',
-  '₩',
-  '₺',
-  '₪',
-  '₱',
-  '฿',
-  '₫',
   'Rs\\.?',
   'CHF',
   'Fr\\.',
   'zł',
   'kr\\.?',
 ];
+
+/**
+ * Currency symbols that appear before the number: "$12", "€12". These MAY
+ * directly follow a letter or digit, because sites often put a price in an
+ * element styled as a block right after the product name or another price,
+ * so the joined text reads "Travel pillow$24.95" or "$189.99$219.99".
+ */
+const SYMBOL_PREFIXES = ['\\$', '€', '£', '¥', '￥', '₹', '₩', '₺', '₪', '₱', '฿', '₫'];
 
 /** Currency markers that appear after the number: "12 €", "12 kr", "12円". */
 const SUFFIXES = ['€', '£', '\\$', 'kr\\.?', ',-', 'zł', 'Kč', 'Ft', 'lei', '円', '元', '₫', '₽', 'CHF', 'Fr\\.'];
@@ -90,7 +90,11 @@ const int = (groupIndex: number) =>
 const DEC = '(?:[.,]\\d{1,2})?';
 
 const SP = '[\\u0020\\u00a0\\u202f\\u2009]?';
-const prefixAlt = [...ISO_CODES, ...PREFIXES].join('|');
+const wordPrefixAlt = [...ISO_CODES, ...WORD_PREFIXES].join('|');
+const symbolPrefixAlt = SYMBOL_PREFIXES.join('|');
+// One capture group for the marker. Word markers can't follow a letter or
+// digit; symbols can follow anything (adjacent prices: "$189.99$219.99").
+const PREFIX = `((?<![\\p{L}\\d])(?:${wordPrefixAlt})|(?:${symbolPrefixAlt}))`;
 const suffixAlt = [...ISO_CODES, ...SUFFIXES].join('|');
 
 // Two alternatives: marker before the number, or after it.
@@ -99,12 +103,12 @@ const suffixAlt = [...ISO_CODES, ...SUFFIXES].join('|');
 // Lookarounds keep us from matching inside words or longer numbers, and skip
 // abbreviated amounts like "$1.2M" or "$5k" (rounding the 1.2 would be wrong).
 const MONEY_RE = new RegExp(
-  `(?<![\\p{L}\\d])(${prefixAlt})${SP}(${int(3)}${DEC})(?![.,]?[\\d\\p{L}])` +
+  `${PREFIX}${SP}(${int(3)}${DEC})(?![.,]?[\\d\\p{L}])` +
     `|(?<![\\p{L}\\d.,])(${int(5)}${DEC})${SP}(${suffixAlt})(?![\\p{L}\\d])`,
   'gu',
 );
 
-const MARKER_RE = new RegExp(`${prefixAlt}|${suffixAlt}`, 'u');
+const MARKER_RE = new RegExp(`${wordPrefixAlt}|${symbolPrefixAlt}|${suffixAlt}`, 'u');
 
 /** Cheap pre-check: is there any digit and any currency-ish marker at all? */
 export function mightContainMoney(text: string): boolean {
