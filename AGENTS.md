@@ -15,7 +15,7 @@ maintainer asks.
 
 ## What this is
 
-A Chrome/Firefox/Edge extension that rounds prices on web pages so that small
+A Chrome and Firefox extension that rounds prices on web pages so that small
 differences disappear: $778 and $802 both show as $800. The bigger the
 amount, the bigger the rounding. It has one popup with four settings: on/off,
 level (Gentle/Normal/Aggressive), "round at checkout", and per-site
@@ -39,7 +39,7 @@ disabling.
 | `scripts/curve.ts` | Prints the rounding table, for tuning. |
 | `test/` | Unit tests and HTML fixtures (see `test/fixtures/README.md`). |
 | `PERMISSIONS.md` | Why each permission exists. Checked by `npm run policy`. |
-| `docs/` | Developing, releasing, store setup, store listing text. |
+| `docs/` | Developing, releasing, and one-time store setup (with listing text). |
 
 ## Commands
 
@@ -87,10 +87,15 @@ harms every user, so these rules are the strictest in the file.
   `src/settings.ts`).
 - The content script **MUST NOT** read or change form fields, `<select>`
   options, or editable content.
-- Alpine templates **MUST NOT** use `x-html`. The build rewrites Alpine's
-  x-html code to `textContent`. If an Alpine update makes that patch fail,
-  the build stops: re-check that the new code is still safe, then update the
-  exact string in `scripts/build.ts`. Never remove the check.
+- Alpine templates **MUST NOT** use `x-html` (it assigns `innerHTML`).
+  `npm run policy` enforces this.
+- Third-party code **MUST** ship exactly as published. You **MUST NOT**
+  patch, rewrite, or vendor-modify a dependency at build time; that's
+  surprising, and reviewers can't check it against the original. The bundle
+  scan in `scripts/policy.ts` allows exactly one known line of Alpine (its
+  `x-html` directive). If an Alpine update changes that line, CI fails:
+  confirm the new code is still unreachable (we never use `x-html`), then
+  update the exact string. Never widen it to a pattern.
 
 ### Dependencies and supply chain
 
@@ -199,6 +204,8 @@ unless the maintainer brings it up.
 - **Auto-merging major dependency updates, or publishing without a human
   merging the release PR.**
 - **Minified or obfuscated builds.**
+- **Publishing to the Edge Add-ons store.** See "Why there's no Edge
+  Add-ons listing" in README.md.
 - **Shadow DOM traversal.** Not supported today; it may be added later if
   real sites need it, but it is not a priority.
 

@@ -12,9 +12,12 @@ rather than a public issue.
 - **No network access, no remote code.** A strict Content Security Policy on
   the popup blocks network connections and remote resources.
 - **Text-only page changes:** the content script only assigns `Text.data`.
-  It never parses HTML, creates elements, or writes attributes. No
-  `innerHTML` exists anywhere in the shipped code, including third-party
-  code (the build patches Alpine's `x-html` directive to use `textContent`).
+  It never parses HTML, creates elements, or writes attributes, and it
+  contains no `innerHTML` at all.
+- **Unmodified third-party code:** Alpine ships exactly as published. Its
+  `x-html` directive (which uses `innerHTML`) is present but unreachable:
+  CI forbids `x-html` in our templates, and the bundle scan allows that one
+  known line and nothing else. Mozilla's linter reports it as a warning.
 - **No background service worker** and no externally reachable message
   handlers.
 - **Automated policy checks** (`scripts/policy.ts`) block dangerous APIs in

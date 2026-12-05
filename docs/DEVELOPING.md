@@ -16,7 +16,7 @@ command, so if it passes locally it should pass in CI.
 
 After `npm run build`:
 
-- **Chrome / Edge:** go to `chrome://extensions` (or `edge://extensions`),
+- **Chrome or Edge:** go to `chrome://extensions` (or `edge://extensions`),
   turn on Developer mode, click **Load unpacked**, and pick `dist/chrome`.
 - **Firefox:** go to `about:debugging#/runtime/this-firefox`, click **Load
   Temporary Add-on**, and pick any file inside `dist/firefox` (for example

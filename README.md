@@ -26,7 +26,8 @@ of the number.
 
 - **Chrome:** Chrome Web Store *(link once published)*
 - **Firefox:** Firefox Add-ons *(link once published)*
-- **Edge:** install from the Chrome Web Store link, or Edge Add-ons *(link once published)*
+- **Edge, Brave, Opera, Vivaldi:** install from the Chrome Web Store link.
+  (Edge asks once to "Allow extensions from other stores".)
 
 ## Use
 
@@ -39,6 +40,11 @@ Click the toolbar icon:
 - **Turn off here:** disable Kinda Same on the current site. Turned-off sites
   are listed in the popup, where you can turn them back on.
 
+Rounding goes to the *nearest* round number, so a rounded price can be a
+little higher or a little lower than the real one: $778 shows as $800 and
+$802 also shows as $800. A more expensive item never shows as cheaper than a
+less expensive one.
+
 It deliberately leaves some things alone: price ranges ("$10–$20"),
 abbreviated amounts ("$1.2M"), numbers without a currency sign, text you're
 typing, and form fields.
@@ -50,6 +56,16 @@ Your settings are stored in your browser's extension storage, synced by your
 browser if you have sync on. See [PRIVACY.md](PRIVACY.md) and
 [PERMISSIONS.md](PERMISSIONS.md), which explains each permission it asks for
 and why.
+
+## Why there's no Edge Add-ons listing
+
+Microsoft Edge installs extensions from the Chrome Web Store, so Edge users
+are already covered. A separate Edge Add-ons listing would add no features
+and would cost real maintenance: Microsoft's publishing API keys expire
+about every 72 days and can only be renewed by hand, which would break
+automatic releases a few times a year. This project is designed to need
+almost no maintenance, so we publish to the Chrome Web Store and Firefox
+Add-ons only. Please don't open issues asking for an Edge listing.
 
 ## Development
 

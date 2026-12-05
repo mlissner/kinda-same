@@ -3,9 +3,14 @@ import { niceStep, roundAmount, type Level } from '../src/core/round.ts';
 
 // The agreed behavior of the curve. When tuning FRACTION in round.ts, run
 // `npm run curve` and update this table in the same change.
+//
+// Maintainer decisions (2026-12-05): $47 rounds to $45 on Normal; $2.49
+// rounding to $2 is fine; $778 may go to $775 or $800 (either is fine, so
+// Gentle's $775 is not a bug).
 const TABLE: [amount: number, gentle: number, normal: number, aggressive: number][] = [
   [0.79, 0.79, 0.8, 0.8],
   [1.49, 1.5, 1.5, 1.5],
+  [2.49, 2, 2, 2],
   [4.37, 4, 4, 4],
   [9.99, 10, 10, 10],
   [19.99, 20, 20, 20],
