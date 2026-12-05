@@ -65,6 +65,21 @@ no expiring tokens) whose ID and private key are stored as secrets.
   roll back to the previous version. On AMO, disable the bad version, then
   ship a fix.
 
+## A fix merged under the wrong commit type
+
+If a PR containing a fix was merged as `docs:` or `chore:`, release-please
+won't release it. Edit the **merged** PR's description and add:
+
+```
+BEGIN_COMMIT_OVERRIDE
+fix: what was fixed
+docs: what else changed
+END_COMMIT_OVERRIDE
+```
+
+Then run the Release workflow from the Actions tab (Run workflow). The
+release PR will pick up the fix.
+
 ## Dependency updates
 
 Dependabot opens PRs weekly. Minor and patch updates auto-merge once CI
