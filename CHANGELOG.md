@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.0.1](https://github.com/mlissner/kinda-same/compare/v1.0.0...v1.0.1) (2026-12-05)
+
+
+### Bug Fixes
+
+* round prices directly followed by a word, as on Amazon search results ([#10](https://github.com/mlissner/kinda-same/issues/10)) ([073e10c](https://github.com/mlissner/kinda-same/commit/073e10c4105e72aa1ed8ee8cf06c035fecf2fb75))
+* round prices that directly follow a word or another price ([0661571](https://github.com/mlissner/kinda-same/commit/0661571a83c9e2ed3fc2f12a576b89ab7114f097))
+
 ## 1.0.0 (2026-12-05)
 
 
