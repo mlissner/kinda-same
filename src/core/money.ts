@@ -100,10 +100,19 @@ const suffixAlt = [...ISO_CODES, ...SUFFIXES].join('|');
 // Two alternatives: marker before the number, or after it.
 // Capture groups: 1 = prefix, 2 = number, (3 = grouping sep),
 //                 4 = number, (5 = grouping sep), 6 = suffix.
-// Lookarounds keep us from matching inside words or longer numbers, and skip
-// abbreviated amounts like "$1.2M" or "$5k" (rounding the 1.2 would be wrong).
+// Lookarounds keep us from matching inside longer numbers, and skip
+// abbreviated amounts like "$1.2M", "$5k" or "$3 billion": those aren't prices
+// to round. Any other letters after the number are just the next word
+// ("$82.99List: ..." when a site puts two elements side by side), so they
+// don't block a match.
+/** Magnitude abbreviations and words. A number followed by one is skipped. */
+const MAGNITUDE =
+  '(?:[kKmMbBtT]|bn|Bn|mn|Mn|mm|MM|tn|mil|mio|Mio|mrd|Mrd|cr|Cr|lakh|crore)(?!\\p{L})' +
+  '|[\\u0020\\u00a0]?(?:[Tt]housand|[Mm]illion|[Bb]illion|[Tt]rillion|[Ll]akh|[Cc]rore)(?!\\p{L})';
+const NOT_MAGNITUDE = `(?![.,]?\\d)(?!${MAGNITUDE})`;
+
 const MONEY_RE = new RegExp(
-  `${PREFIX}${SP}(${int(3)}${DEC})(?![.,]?[\\d\\p{L}])` +
+  `${PREFIX}${SP}(${int(3)}${DEC})${NOT_MAGNITUDE}` +
     `|(?<![\\p{L}\\d.,])(${int(5)}${DEC})${SP}(${suffixAlt})(?![\\p{L}\\d])`,
   'gu',
 );
