@@ -7,8 +7,7 @@ on:
   pull_request:
   push:
     branches: [main]
-  # Also lets the release workflow run CI on the release PR (PRs opened with
-  # GITHUB_TOKEN don't trigger pull_request workflows; dispatch is exempt).
+  # Manual runs from the Actions tab, e.g. to get zips for any branch.
   workflow_dispatch:
 
 permissions: {}
