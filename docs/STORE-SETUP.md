@@ -37,11 +37,16 @@ Firefox takes its icon from the extension itself.
 
 1. Register at <https://chrome.google.com/webstore/devconsole> (one-time fee).
    Turn on 2-Step Verification for the Google account.
-2. Click **New item** and upload `kinda-same-chrome-X.Y.Z.zip`.
-3. Fill in the **Store listing** tab using [Listing text](#listing-text)
+2. Create a publisher when the dashboard asks. It also asks whether you're
+   a "trader" under the EU Digital Services Act. For a free, non-commercial
+   extension, answer **non-trader**. Traders must publish their name,
+   address, email and phone number on the listing. Once the publisher
+   exists, the dashboard shows your **publisher ID**.
+3. Click **New item** and upload `kinda-same-chrome-X.Y.Z.zip`.
+4. Fill in the **Store listing** tab using [Listing text](#listing-text)
    below. Category: **Shopping**. Upload the store icon, the three
    screenshots and both promo tiles listed above.
-4. Fill in the **Privacy** tab:
+5. Fill in the **Privacy** tab:
    - **Single purpose:** Rounds prices displayed on web pages to round
      numbers, so small price differences are easier to ignore while shopping.
    - **`storage` justification:** Saves the user's four settings (on/off,
@@ -57,8 +62,13 @@ Firefox takes its icon from the extension itself.
      disclosures.
    - **Privacy policy URL:**
      `https://github.com/mlissner/kinda-same/blob/main/PRIVACY.md`
-5. Submit for review. Note the **item ID** (in the item's URL) and your
-   **publisher ID** (Account page).
+6. Submit for review. Chrome warns about "Broad Host Permissions" and says
+   the review may take longer. That's expected: rounding prices on every
+   site needs access to every site, and `activeTab` or a list of sites
+   can't do that (see PERMISSIONS.md). Submit anyway; the host permission
+   justification above is what the reviewer reads.
+7. Note the **item ID** (in the item's URL) and the **publisher ID** from
+   step 2.
 
 ### 2. API access (keyless; nothing expires, nothing to leak)
 
