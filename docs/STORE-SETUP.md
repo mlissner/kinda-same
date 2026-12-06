@@ -42,7 +42,11 @@ Firefox takes its icon from the extension itself.
    extension, answer **non-trader**. Traders must publish their name,
    address, email and phone number on the listing. Once the publisher
    exists, the dashboard shows your **publisher ID**.
-3. Click **New item** and upload `kinda-same-chrome-X.Y.Z.zip`.
+3. Make sure the dashboard is switched to that publisher (top left), not
+   your personal account, then click **New item** and upload
+   `kinda-same-chrome-X.Y.Z.zip`. If the item ends up under the wrong
+   account, transfer it to the publisher from the item's settings; the item
+   ID doesn't change.
 4. Fill in the **Store listing** tab using [Listing text](#listing-text)
    below. Category: **Shopping**. Upload the store icon, the three
    screenshots and both promo tiles listed above.
@@ -116,6 +120,18 @@ this works there too.
    - `CWS_SERVICE_ACCOUNT`: the second value printed in step 2.
    - `CWS_PUBLISHER_ID`: your publisher ID.
    - `CWS_EXTENSION_ID`: the item ID.
+
+If the first automated release runs while the hand-uploaded version is still
+in review, `publish-chrome` fails with "You may not edit or publish an item
+that is in review." That's expected. After Google approves it, open the run
+in the Actions tab and click **Re-run failed jobs**. GitHub allows re-runs
+for 30 days.
+
+If it fails with HTTP 403 "Permission denied on resource
+'publishers/…/items/…'", the store doesn't connect the service account to
+that item. Check that the item belongs to the publisher in
+`CWS_PUBLISHER_ID`, and that the service account email is saved on that
+publisher's **Account** page.
 
 The first two aren't secret, but keeping all four together is simpler.
 
