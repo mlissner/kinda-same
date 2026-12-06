@@ -1,5 +1,5 @@
-name: A price wasn't rounded, or something else was
-description: Kinda Same missed a price, rounded it wrong, or changed text that isn't a price.
+name: Problem on a website
+description: A price was missed or rounded wrong, or something that isn't a price was changed.
 title: "Site problem: "
 body:
   - type: markdown

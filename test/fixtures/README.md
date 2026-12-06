@@ -5,7 +5,7 @@ test rounds it at the **Normal** level, then checks every element that has a
 `data-expect` attribute: the element's text (whitespace collapsed) must equal
 the attribute's value.
 
-Most fixtures start as an issue filed with the "A price wasn't rounded"
+Most fixtures start as an issue filed with the "Problem on a website"
 template, which asks the reporter for exactly this HTML.
 
 ## Adding a fixture for a site that breaks
