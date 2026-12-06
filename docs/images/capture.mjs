@@ -67,4 +67,89 @@ await popup.locator('main').screenshot({ path: out + '/popup-light.png' });
 await popup.emulateMedia({ colorScheme: 'dark' });
 await popup.waitForTimeout(200);
 await popup.locator('main').screenshot({ path: out + '/popup-dark.png' });
+await popup.emulateMedia({ colorScheme: 'light' });
+
+// ---- Store images (docs/images/store/) ----
+// Exact sizes both stores accept, saved as JPEG because the Chrome Web Store
+// rejects PNGs with an alpha channel. Screenshots: 1280x800. Promo tiles
+// (Chrome only): 440x280 small, 1400x560 marquee.
+const world = `<!doctype html><meta charset=utf-8><style>
+body{margin:0;font:15px/1.4 system-ui,sans-serif;background:#f4f5f7;color:#1c1f24}
+.wrap{box-sizing:border-box;width:420px;padding:20px 22px}
+h1{font-size:18px;margin:0 0 12px}
+.r{display:flex;justify-content:space-between;align-items:baseline;background:#fff;border-radius:10px;padding:10px 14px;margin-bottom:7px;box-shadow:0 1px 2px #0001}
+.r span{color:#556} .r b{font-size:18px}
+</style><div class=wrap><h1>Saved for later</h1>
+<div class=r><span>Hotel, Toronto · 3 nights</span><b>CA$1,187.40</b></div>
+<div class=r><span>Fahrrad, Berlin</span><b>1.249,00 €</b></div>
+<div class=r><span>Theatre tickets, London</span><b>£68.50</b></div>
+<div class=r><span>Rail pass, Tokyo</span><b>¥12,980</b></div>
+<div class=r><span>Laptop, Mumbai</span><b>₹1,23,456</b></div>
+<div class=r><span>Watch, Zürich</span><b>CHF 1'234.50</b></div>
+<div class=r><span>Sofa, Stockholm</span><b>8 495 kr</b></div></div>`;
+await ctx.route('https://world.example/**', r => r.fulfill({ contentType: 'text/html', body: world }));
+const toggle = async () => {
+  await popup.bringToFront();
+  await popup.getByRole('switch', { name: 'Round prices' }).click();
+  await page.waitForTimeout(300);
+  await page.bringToFront();
+};
+await page.goto('https://world.example/');
+await page.waitForTimeout(800);
+const worldAfter = await page.locator('.wrap').screenshot();
+await toggle();
+const worldBefore = await page.locator('.wrap').screenshot();
+await toggle();
+await page.goto('https://shop.example/flights');
+await page.waitForTimeout(800);
+await popup.reload();
+await popup.getByRole('button', { name: 'Turn off here' }).waitFor();
+const popupShot = await popup.locator('main').screenshot();
+const afterShot = await page.locator('.wrap').screenshot();
+
+const { readFileSync, mkdirSync } = await import('node:fs');
+const uri = buf => `data:image/png;base64,${buf.toString('base64')}`;
+const img = name => uri(readFileSync(`${out}/${name}.png`));
+const icon = `data:image/svg+xml;base64,${readFileSync(resolve('src/icons/icon.svg')).toString('base64')}`;
+const css = `body{margin:0;font-family:system-ui,sans-serif;color:#1c1f24}
+.c{box-sizing:border-box;overflow:hidden;position:relative}
+.green{background:linear-gradient(135deg,#047857,#059669 60%,#10b981);color:#fff}
+.soft{background:#ecfdf5}
+h1{margin:0;font-weight:800;letter-spacing:-.02em} p{margin:0}
+.shot{border-radius:12px;box-shadow:0 10px 30px #0002;display:block}
+.label{font-size:15px;font-weight:600;color:#475569;text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px}`;
+const storeOut = `${out}/store`;
+mkdirSync(storeOut, { recursive: true });
+const canvas = await ctx.newPage();
+const render = async (name, w, h, body) => {
+  await canvas.setViewportSize({ width: w, height: h });
+  await canvas.setContent(`<!doctype html><meta charset=utf-8><style>${css}</style><div class=c style="width:${w}px;height:${h}px">${body}</div>`);
+  await canvas.waitForTimeout(200);
+  await canvas.screenshot({ path: `${storeOut}/${name}.jpg`, type: 'jpeg', quality: 92, scale: 'css' });
+};
+const pair = (title, a, b, la, lb, width) => `<div class=soft style="height:100%;padding:44px 0 0;text-align:center;box-sizing:border-box">
+  <h1 style="font-size:44px">${title}</h1>
+  <div style="display:flex;justify-content:center;gap:36px;margin-top:34px">
+    <div><div class=label>${la}</div><img class=shot src="${a}" style="width:${width}px"></div>
+    <div><div class=label style="color:#047857">${lb}</div><img class=shot src="${b}" style="width:${width}px"></div>
+  </div></div>`;
+
+await render('screenshot-1-flights', 1280, 800, pair('$778 or $802? Call it $800.', img('before'), img('after'), 'Without Kinda Same', 'With Kinda Same', 540));
+await render('screenshot-2-currencies', 1280, 800, pair('Euros, pounds, yen, rupees and more', uri(worldBefore), uri(worldAfter), 'Without Kinda Same', 'With Kinda Same', 440));
+await render('screenshot-3-popup', 1280, 800, `<div class=soft style="height:100%;display:flex;align-items:center;justify-content:center;gap:56px">
+  <img class=shot src="${uri(afterShot)}" style="width:560px">
+  <div style="width:520px">
+    <h1 style="font-size:44px;line-height:1.1">One switch, three levels</h1>
+    <p style="font-size:22px;line-height:1.45;color:#334155;margin:18px 0 26px">Gentle, Normal or Aggressive. Turn it off on any site, and see exact prices at checkout if you like.</p>
+    <img class=shot src="${uri(popupShot)}" style="width:300px">
+  </div></div>`);
+await render('promo-small', 440, 280, `<div class=green style="height:100%;display:flex;flex-direction:column;justify-content:center;padding:0 34px;box-sizing:border-box">
+  <div style="display:flex;align-items:center;gap:14px"><img src="${icon}" style="width:56px;height:56px;border-radius:14px;box-shadow:0 0 0 2px #fff6"><h1 style="font-size:40px">Kinda Same</h1></div>
+  <p style="font-size:21px;margin-top:20px;opacity:.95">$778 or $802? Call it <b>$800</b>.</p></div>`);
+await render('promo-marquee', 1400, 560, `<div class=green style="height:100%;display:flex;align-items:center;gap:70px;padding:0 80px;box-sizing:border-box">
+  <div style="flex:1">
+    <div style="display:flex;align-items:center;gap:20px"><img src="${icon}" style="width:84px;height:84px;border-radius:20px;box-shadow:0 0 0 3px #fff6"><h1 style="font-size:64px">Kinda Same</h1></div>
+    <p style="font-size:30px;line-height:1.35;margin-top:26px;opacity:.95">Rounds prices so small differences disappear while you shop.</p>
+  </div>
+  <img class=shot src="${uri(afterShot)}" style="width:500px;transform:rotate(-2deg);box-shadow:0 20px 50px #0004"></div>`);
 await ctx.close();

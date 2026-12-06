@@ -17,4 +17,8 @@ PLAYWRIGHT_DIR=/tmp/pw CHROMIUM=/path/to/chromium/chrome node docs/images/captur
 ```
 
 It writes `before.png`, `after.png`, `popup-light.png` and `popup-dark.png`
-here. Look at them before committing.
+here, plus the store listing images in `store/` (screenshots at 1280×800
+and Chrome promo tiles at 440×280 and 1400×560). The store images are JPEG
+because the Chrome Web Store rejects PNGs with transparency. Look at all of
+them before committing: a price that isn't rounded in the "With" image is
+a bug.
