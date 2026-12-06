@@ -39,7 +39,7 @@ disabling.
 | `scripts/curve.ts` | Prints the rounding table, for tuning. |
 | `test/` | Unit tests and HTML fixtures (see `test/fixtures/README.md`). |
 | `PERMISSIONS.md` | Why each permission exists. Checked by `npm run policy`. |
-| `docs/` | Developing, releasing, and one-time store setup (with listing text). |
+| `docs/` | Developing, releasing, one-time store setup (with listing text), and fixing a site problem (`FIX-A-SITE.md`). |
 
 ## Commands
 

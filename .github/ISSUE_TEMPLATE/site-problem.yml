@@ -94,10 +94,6 @@ body:
   - type: markdown
     attributes:
       value: |
-        **Want to fix it yourself?** Turn the HTML into a fixture: save it as
-        `test/fixtures/<site-or-pattern>.html`, add `data-expect="…"` with the
-        text you expect after rounding (at Normal), and open a pull request. See
-        [test/fixtures/README.md](https://github.com/mlissner/kinda-same/blob/main/test/fixtures/README.md)
-        and [docs/DEVELOPING.md](https://github.com/mlissner/kinda-same/blob/main/docs/DEVELOPING.md).
-        A new fixture fails until the code is fixed, so put both in the same
-        pull request.
+        **Want to fix it yourself?** File this issue first, then follow
+        [docs/FIX-A-SITE.md](https://github.com/mlissner/kinda-same/blob/main/docs/FIX-A-SITE.md).
+        It has the steps and a ready-made prompt for an AI coding agent.

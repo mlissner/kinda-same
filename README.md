@@ -71,6 +71,7 @@ typing, and form fields.
 If it misses a price or changes something it shouldn't, please
 [open an issue](https://github.com/mlissner/kinda-same/issues/new/choose).
 The form explains how to copy the bit of the page that shows the problem.
+To fix one yourself, see [docs/FIX-A-SITE.md](docs/FIX-A-SITE.md).
 
 ## Privacy
 

@@ -6,7 +6,9 @@ test rounds it at the **Normal** level, then checks every element that has a
 the attribute's value.
 
 Most fixtures start as an issue filed with the "Problem on a website"
-template, which asks the reporter for exactly this HTML.
+template, which asks the reporter for exactly this HTML. For the whole
+process, including a prompt for AI agents, see
+[docs/FIX-A-SITE.md](../../docs/FIX-A-SITE.md).
 
 ## Adding a fixture for a site that breaks
 
