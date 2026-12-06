@@ -16,10 +16,20 @@ publish jobs.
 
 You'll need these files from the first GitHub release (see
 [RELEASING.md](RELEASING.md)): `kinda-same-chrome-X.Y.Z.zip`,
-`kinda-same-firefox-X.Y.Z.zip` and `kinda-same-source-X.Y.Z.zip`. Use the icon
-`src/icons/icon-128.png`. For screenshots, start from `docs/images/` (see
-its README to regenerate them). The Chrome Web Store wants 1280×800 or
-640×400, so place them on a canvas of that size.
+`kinda-same-firefox-X.Y.Z.zip` and `kinda-same-source-X.Y.Z.zip`.
+
+Listing images are ready to upload as-is from `docs/images/store/`:
+
+| File | Size | Use |
+| --- | --- | --- |
+| `screenshot-1-flights.jpg` | 1280×800 | Screenshot (both stores) |
+| `screenshot-2-currencies.jpg` | 1280×800 | Screenshot (both stores) |
+| `screenshot-3-popup.jpg` | 1280×800 | Screenshot (both stores) |
+| `promo-small.jpg` | 440×280 | Chrome small promo tile |
+| `promo-marquee.jpg` | 1400×560 | Chrome marquee promo tile |
+| `src/icons/icon-128.png` | 128×128 | Chrome store icon |
+
+Firefox takes its icon from the extension itself.
 
 ## Chrome Web Store
 
@@ -29,7 +39,8 @@ its README to regenerate them). The Chrome Web Store wants 1280×800 or
    Turn on 2-Step Verification for the Google account.
 2. Click **New item** and upload `kinda-same-chrome-X.Y.Z.zip`.
 3. Fill in the **Store listing** tab using [Listing text](#listing-text)
-   below. Category: **Shopping**.
+   below. Category: **Shopping**. Upload the store icon, the three
+   screenshots and both promo tiles listed above.
 4. Fill in the **Privacy** tab:
    - **Single purpose:** Rounds prices displayed on web pages to round
      numbers, so small price differences are easier to ignore while shopping.
@@ -76,7 +87,7 @@ its README to regenerate them). The Chrome Web Store wants 1280×800 or
 3. When asked for source code, upload `kinda-same-source-X.Y.Z.zip`.
 4. Fill in the listing using [Listing text](#listing-text) below.
    Category: **Shopping**. License: **MIT**. Privacy policy: paste the
-   contents of `PRIVACY.md`.
+   contents of `PRIVACY.md`. Upload the three screenshots listed above.
 5. **Notes to reviewer:**
 
    > Build: Node 24.15+, then `npm ci && npm run build`. The output is in
