@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.0.2](https://github.com/mlissner/kinda-same/compare/v1.0.1...v1.0.2) (2026-12-06)
+
+
+### Bug Fixes
+
+* round prices that sit right after a label in a sibling element ([#11](https://github.com/mlissner/kinda-same/issues/11)) ([b7171ad](https://github.com/mlissner/kinda-same/commit/b7171ad3816e5ce47f0fced93763228acd71666f))
+
 ## [1.0.1](https://github.com/mlissner/kinda-same/compare/v1.0.0...v1.0.1) (2026-12-05)
 
 
