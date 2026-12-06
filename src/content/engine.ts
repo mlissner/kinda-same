@@ -251,6 +251,15 @@ export class Engine {
       if (/\d$/.test(prev) && /^\d{2}$/.test(original) && text.parentElement?.tagName === 'SUP') {
         run.push({ node: null, text: '.' });
       }
+      // "<span>Berlin</span><b>1.249,00 €</b>": a label and a price in
+      // sibling elements with nothing between them, common in flex rows.
+      // Joined, that reads "Berlin1.249,00 €", which looks like part of a
+      // word, so add a virtual space. Only after a letter, so split numbers
+      // like "<span>$</span><span>778</span>" still join.
+      const prevNode = run.at(-1)?.node;
+      if (prevNode && prevNode.parentElement !== text.parentElement && /\p{L}$/u.test(prev) && /^[\p{L}\d]/u.test(original)) {
+        run.push({ node: null, text: ' ' });
+      }
       run.push({ node: text, text: original });
     }
     endRun();

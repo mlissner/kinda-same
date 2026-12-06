@@ -1,0 +1,10 @@
+<!-- A label and a price in sibling inline elements with no space between
+     them, common in flex rows. The joined text reads "Berlin1.249,00 €". -->
+<div><span>Fahrrad, Berlin</span><b data-expect="1.200 €">1.249,00 €</b></div>
+<div><span>Watch, Zürich</span><b data-expect="CHF 1'200">CHF 1'234.50</b></div>
+<div><span>Theatre tickets</span><b data-expect="£70">£68.50</b></div>
+<div><span>Sofa</span><b data-expect="8 500 kr">8 495 kr</b></div>
+<!-- Still one price when split across elements. -->
+<p data-expect="US$800"><span>US</span><span>$</span><span>778</span></p>
+<!-- Not money: a model number after a label stays alone. -->
+<div><span data-expect="Model">Model</span><b data-expect="1234">1234</b></div>
