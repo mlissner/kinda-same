@@ -1,0 +1,99 @@
+name: Problem on a website
+description: A price was missed or rounded wrong, or something that isn't a price was changed.
+title: "Site problem: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting! The most useful thing you can send is a small
+        piece of the page's HTML. It becomes a test case (a "fixture") so the
+        problem gets fixed and stays fixed. Websites change and many need a
+        login, so the URL alone usually isn't enough.
+
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What went wrong?
+      options:
+        - A price wasn't rounded
+        - A price was rounded to the wrong number or format
+        - Something that isn't a price was changed (phone number, date, model number…)
+        - A price range was changed (ranges should be left alone)
+        - The page broke or behaved oddly with Kinda Same on
+        - Something else
+    validations:
+      required: true
+
+  - type: textarea
+    id: details
+    attributes:
+      label: What you saw and what you expected
+      placeholder: |
+        Saw: 1.249,00 € (not rounded)
+        Expected: 1.200 €
+    validations:
+      required: true
+
+  - type: textarea
+    id: html
+    attributes:
+      label: The page's HTML around the problem
+      description: |
+        1. **Turn Kinda Same off first** (toolbar icon → switch off, or "Turn off
+           here"), then reload. Otherwise you'll copy the already-rounded text.
+        2. Right-click the price and choose **Inspect**.
+        3. In the panel that opens, click the highlighted element's parent
+           once or twice, until it covers the price *and* the text next to it
+           (a label, a "was" price, the currency sign).
+        4. Right-click it → **Copy** → **Copy outerHTML** (Firefox: **Copy →
+           Outer HTML**), and paste it here.
+
+        **Check it for personal information before submitting**, especially on
+        cart, checkout, or account pages: remove names, addresses, emails,
+        order numbers, and long tracking attributes. This issue is public.
+      render: html
+    validations:
+      required: true
+
+  - type: input
+    id: url
+    attributes:
+      label: Page URL (optional)
+      description: Leave it out if it's private, such as a cart or order page.
+      placeholder: https://www.example.com/product/123
+
+  - type: dropdown
+    id: browser
+    attributes:
+      label: Browser
+      options:
+        - Chrome
+        - Firefox
+        - Firefox for Android
+        - Edge
+        - Brave, Opera, Vivaldi or another Chromium browser
+    validations:
+      required: true
+
+  - type: dropdown
+    id: level
+    attributes:
+      label: Rounding level
+      options:
+        - Normal
+        - Gentle
+        - Aggressive
+
+  - type: input
+    id: version
+    attributes:
+      label: Kinda Same version
+      description: On your browser's extensions page (chrome://extensions or about:addons).
+      placeholder: 1.0.2
+
+  - type: markdown
+    attributes:
+      value: |
+        **Want to fix it yourself?** File this issue first, then follow
+        [docs/FIX-A-SITE.md](https://github.com/mlissner/kinda-same/blob/main/docs/FIX-A-SITE.md).
+        It has the steps and a ready-made prompt for an AI coding agent.

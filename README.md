@@ -68,6 +68,11 @@ It deliberately leaves some things alone: price ranges ("$10–$20"),
 abbreviated amounts ("$1.2M"), numbers without a currency sign, text you're
 typing, and form fields.
 
+If it misses a price or changes something it shouldn't, please
+[open an issue](https://github.com/mlissner/kinda-same/issues/new/choose).
+The form explains how to copy the bit of the page that shows the problem.
+To fix one yourself, see [docs/FIX-A-SITE.md](docs/FIX-A-SITE.md).
+
 ## Privacy
 
 Kinda Same collects nothing, sends nothing, and makes no network requests.

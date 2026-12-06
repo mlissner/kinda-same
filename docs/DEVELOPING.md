@@ -82,6 +82,11 @@ update the expected table in `test/round.test.ts` in the same commit.
 
 ## When a site breaks
 
+Users report these with the "Problem on a website" issue template
+(`.github/ISSUE_TEMPLATE/site-problem.yml`), which asks for the HTML.
+[FIX-A-SITE.md](FIX-A-SITE.md) has the full process and a prompt for AI
+agents.
+
 1. Find the smallest piece of the site's HTML that shows the problem (use
    the browser's Inspect → Copy outerHTML).
 2. Add it as a fixture in `test/fixtures/` with `data-expect` attributes (see
