@@ -1,6 +1,6 @@
 {
   "name": "kinda-same",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "private": true,
   "description": "A browser extension that rounds prices so small differences disappear while you comparison shop.",
   "license": "MIT",
