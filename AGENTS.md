@@ -122,6 +122,10 @@ harms every user, so these rules are the strictest in the file.
   that can see a store secret.
 - Store secrets **MUST** stay in the `stores` GitHub environment, and each
   publish job **MUST** receive only its own store's secrets.
+- Only the `publish-chrome` job may have `id-token: write` (keyless Chrome
+  Web Store auth). You **MUST NOT** go back to a downloaded service account
+  key, and **MUST NOT** loosen the Workload Identity provider's condition
+  (this repo's ID, the `stores` environment, `main`) in the setup docs.
 
 ### Behavior
 

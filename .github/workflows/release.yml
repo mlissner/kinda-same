@@ -88,6 +88,9 @@ jobs:
     environment: stores
     permissions:
       contents: read
+      # Keyless Chrome Web Store auth (Workload Identity Federation). Google
+      # only trusts tokens from this repo's `stores` environment on main.
+      id-token: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -102,7 +105,8 @@ jobs:
           path: dist
       - run: node scripts/publish/chrome.ts
         env:
-          CWS_SERVICE_ACCOUNT_JSON: ${{ secrets.CWS_SERVICE_ACCOUNT_JSON }}
+          CWS_WORKLOAD_IDENTITY_PROVIDER: ${{ secrets.CWS_WORKLOAD_IDENTITY_PROVIDER }}
+          CWS_SERVICE_ACCOUNT: ${{ secrets.CWS_SERVICE_ACCOUNT }}
           CWS_PUBLISHER_ID: ${{ secrets.CWS_PUBLISHER_ID }}
           CWS_EXTENSION_ID: ${{ secrets.CWS_EXTENSION_ID }}
 

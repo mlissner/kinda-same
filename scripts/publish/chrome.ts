@@ -1,52 +1,75 @@
 /**
  * Publish the Chrome zip to the Chrome Web Store (API v2).
  *
- * Auth: a Google Cloud service account (no refresh tokens, nothing that
- * expires on a schedule). Setup: docs/STORE-SETUP.md.
+ * Auth: keyless. GitHub Actions' OIDC token is exchanged, through Google
+ * Workload Identity Federation, for a short-lived access token of a service
+ * account that the Chrome Web Store dashboard trusts. There is no key file,
+ * so nothing can leak or expire, and Google only accepts tokens from this
+ * repository's `stores` environment on main (the provider's attribute
+ * condition; see docs/STORE-SETUP.md). The job needs `id-token: write`.
  *
  * Env:
- *   CWS_SERVICE_ACCOUNT_JSON  the service account's JSON key, verbatim
- *   CWS_PUBLISHER_ID          from the Developer Dashboard account page
- *   CWS_EXTENSION_ID          the item's ID
+ *   CWS_WORKLOAD_IDENTITY_PROVIDER  projects/NUMBER/locations/global/workloadIdentityPools/POOL/providers/PROVIDER
+ *   CWS_SERVICE_ACCOUNT             the service account's email address
+ *   CWS_PUBLISHER_ID                from the Developer Dashboard
+ *   CWS_EXTENSION_ID                the item's ID
+ *   ACTIONS_ID_TOKEN_REQUEST_URL/TOKEN  set by GitHub when the job has id-token: write
  */
-import { createSign } from 'node:crypto';
 import { readFileSync } from 'node:fs';
-import { base64url, poll, request, storeEnv, zipPath } from './common.ts';
+import { poll, request, storeEnv, zipPath } from './common.ts';
 
-const env = storeEnv('Chrome Web Store', ['CWS_SERVICE_ACCOUNT_JSON', 'CWS_PUBLISHER_ID', 'CWS_EXTENSION_ID'] as const);
+const NAMES = ['CWS_WORKLOAD_IDENTITY_PROVIDER', 'CWS_SERVICE_ACCOUNT', 'CWS_PUBLISHER_ID', 'CWS_EXTENSION_ID'] as const;
+type Env = Record<(typeof NAMES)[number], string>;
+const env = storeEnv('Chrome Web Store', NAMES);
 if (env) await publish(env);
 
-async function accessToken(keyJson: string): Promise<string> {
-  const key = JSON.parse(keyJson) as { client_email: string; private_key: string };
-  const now = Math.floor(Date.now() / 1000);
-  const header = base64url(JSON.stringify({ alg: 'RS256', typ: 'JWT' }));
-  const claims = base64url(
-    JSON.stringify({
-      iss: key.client_email,
-      scope: 'https://www.googleapis.com/auth/chromewebstore',
-      aud: 'https://oauth2.googleapis.com/token',
-      iat: now,
-      exp: now + 600,
-    }),
-  );
-  const signature = createSign('RSA-SHA256').update(`${header}.${claims}`).sign(key.private_key, 'base64url');
-  const res = await request(
-    'https://oauth2.googleapis.com/token',
+async function accessToken(e: Env): Promise<string> {
+  const idUrl = process.env.ACTIONS_ID_TOKEN_REQUEST_URL;
+  const idToken = process.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN;
+  if (!idUrl || !idToken) throw new Error('No GitHub OIDC token: the publish-chrome job needs `permissions: id-token: write`.');
+
+  // 1. GitHub's signed statement of who is running (repo, environment, ref).
+  const provider = `//iam.googleapis.com/${e.CWS_WORKLOAD_IDENTITY_PROVIDER}`;
+  const oidcUrl = new URL(idUrl);
+  oidcUrl.searchParams.set('audience', `https:${provider}`);
+  const oidc = await request(oidcUrl.href, { headers: { Authorization: `Bearer ${idToken}` } }, 'GitHub OIDC token');
+  const subjectToken = ((await oidc.json()) as { value: string }).value;
+
+  // 2. Google STS checks it against the provider's attribute condition.
+  const sts = await request(
+    'https://sts.googleapis.com/v1/token',
     {
       method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-      body: new URLSearchParams({
-        grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer',
-        assertion: `${header}.${claims}.${signature}`,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        audience: provider,
+        grantType: 'urn:ietf:params:oauth:grant-type:token-exchange',
+        requestedTokenType: 'urn:ietf:params:oauth:token-type:access_token',
+        scope: 'https://www.googleapis.com/auth/cloud-platform',
+        subjectTokenType: 'urn:ietf:params:oauth:token-type:jwt',
+        subjectToken,
       }),
     },
-    'Google token exchange',
+    'Google STS token exchange',
   );
-  return ((await res.json()) as { access_token: string }).access_token;
+  const federated = ((await sts.json()) as { access_token: string }).access_token;
+
+  // 3. Act as the service account, with only the Chrome Web Store scope,
+  // for ten minutes.
+  const sa = await request(
+    `https://iamcredentials.googleapis.com/v1/projects/-/serviceAccounts/${encodeURIComponent(e.CWS_SERVICE_ACCOUNT)}:generateAccessToken`,
+    {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${federated}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ scope: ['https://www.googleapis.com/auth/chromewebstore'], lifetime: '600s' }),
+    },
+    'Service account impersonation',
+  );
+  return ((await sa.json()) as { accessToken: string }).accessToken;
 }
 
-async function publish(e: Record<'CWS_SERVICE_ACCOUNT_JSON' | 'CWS_PUBLISHER_ID' | 'CWS_EXTENSION_ID', string>) {
-  const token = await accessToken(e.CWS_SERVICE_ACCOUNT_JSON);
+async function publish(e: Env) {
+  const token = await accessToken(e);
   const auth = { Authorization: `Bearer ${token}` };
   const item = `publishers/${e.CWS_PUBLISHER_ID}/items/${e.CWS_EXTENSION_ID}`;
 

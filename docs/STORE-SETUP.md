@@ -60,21 +60,54 @@ Firefox takes its icon from the extension itself.
 5. Submit for review. Note the **item ID** (in the item's URL) and your
    **publisher ID** (Account page).
 
-### 2. API access, using a service account (nothing expires)
+### 2. API access (keyless; nothing expires, nothing to leak)
 
-1. In <https://console.cloud.google.com>, create a project, for example
-   `kinda-same-publish`.
-2. Enable the **Chrome Web Store API** (APIs & Services → Library).
-3. Create a **service account** (IAM & Admin → Service Accounts). It needs no
-   roles.
-4. On the service account → Keys → Add key → JSON. A JSON file downloads.
-5. In the Chrome Web Store dashboard → Account, add the service account's
-   email address as the API service account.
-6. Add these `stores` environment secrets:
-   - `CWS_SERVICE_ACCOUNT_JSON`: the entire contents of the JSON file.
+GitHub Actions signs in to Google with its own short-lived identity token
+(Workload Identity Federation), so there is no key file or password. Google
+only accepts tokens from this repository's `stores` environment on `main`.
+Many Google Cloud organizations block service account keys entirely, and
+this works there too.
+
+1. Open <https://console.cloud.google.com>, create a project (for example
+   `kinda-same-publish`), and open **Cloud Shell** (the `>_` icon, top
+   right).
+2. Paste this, with your project ID on the first line:
+
+   ```sh
+   PROJECT=kinda-same-publish
+   gcloud config set project $PROJECT
+   NUMBER=$(gcloud projects describe $PROJECT --format='value(projectNumber)')
+   gcloud services enable chromewebstore.googleapis.com iam.googleapis.com \
+     iamcredentials.googleapis.com sts.googleapis.com
+   gcloud iam service-accounts create cws-publish --display-name='Chrome Web Store publish'
+   gcloud iam workload-identity-pools create github --location=global
+   # Only this repo (by numeric ID, so a renamed or re-created repo can't
+   # match), only its `stores` environment, only on main.
+   gcloud iam workload-identity-pools providers create-oidc kinda-same \
+     --location=global --workload-identity-pool=github \
+     --issuer-uri=https://token.actions.githubusercontent.com \
+     --attribute-mapping=google.subject=assertion.sub,attribute.repository_id=assertion.repository_id \
+     --attribute-condition="assertion.repository_id=='1485180397' && assertion.repository_owner_id=='236970' && assertion.environment=='stores' && assertion.ref=='refs/heads/main'"
+   gcloud iam service-accounts add-iam-policy-binding \
+     cws-publish@$PROJECT.iam.gserviceaccount.com \
+     --role=roles/iam.workloadIdentityUser \
+     --member="principalSet://iam.googleapis.com/projects/$NUMBER/locations/global/workloadIdentityPools/github/attribute.repository_id/1485180397"
+   echo "CWS_WORKLOAD_IDENTITY_PROVIDER: projects/$NUMBER/locations/global/workloadIdentityPools/github/providers/kinda-same"
+   echo "CWS_SERVICE_ACCOUNT: cws-publish@$PROJECT.iam.gserviceaccount.com"
+   ```
+
+   The service account needs no project roles. If an organization policy
+   blocks one of these commands, use a project under a personal Google
+   account instead; any project works.
+3. In the Chrome Web Store dashboard → Account, add the service account's
+   email address (the last line printed) as the API service account.
+4. Add these `stores` environment secrets:
+   - `CWS_WORKLOAD_IDENTITY_PROVIDER`: the first value printed in step 2.
+   - `CWS_SERVICE_ACCOUNT`: the second value printed in step 2.
    - `CWS_PUBLISHER_ID`: your publisher ID.
    - `CWS_EXTENSION_ID`: the item ID.
-7. Delete the downloaded JSON file from your computer.
+
+The first two aren't secret, but keeping all four together is simpler.
 
 ## Firefox Add-ons (AMO)
 
