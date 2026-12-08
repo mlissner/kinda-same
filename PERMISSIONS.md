@@ -84,6 +84,25 @@ These aren't permissions, but they're part of the same contract:
   script-src 'self'; style-src 'self'; img-src 'self'; object-src 'none';
   base-uri 'none'; form-action 'none'`. The popup can load only files that
   ship inside the extension, and it can't open network connections.
+- **`exclude_matches`:** the content script is never injected on banks and
+  other financial accounts, government sites (all of `.gov` and `.mil`,
+  and government domains like `gov.uk` and `canada.ca`), email, or
+  productivity and enterprise tools (Gmail, Outlook, Microsoft 365, AWS
+  and other cloud consoles, Slack, Salesforce, payroll and accounting tools,
+  and so on). The list lives in
+  [`src/core/sensitive.ts`](src/core/sensitive.ts), plus the websites of the
+  1,000 largest US banks in [`src/core/banks.ts`](src/core/banks.ts),
+  generated from FDIC data by `scripts/banks.ts`. The numbers on those
+  sites are the user's own money, not prices to compare, so we don't touch
+  them, and the extension doesn't need to see those pages at all. This only
+  narrows `https://*/*`; it grants nothing.
+- **`exclude_globs`:** also never injected on hosts whose name starts with
+  `mail.`, `webmail.`, `console.`, `admin.`, `portal.`, `intranet.`, `sso.`
+  and similar, at any company. Generated from the same file. Like
+  `exclude_matches`, it only narrows. Hostnames that merely *contain* "bank"
+  or end in a credit-union suffix can't be expressed as a glob without also
+  matching page paths (a "powerbank" product), so the content script checks
+  those itself at startup and stays idle.
 - **`all_frames: false`:** the content script runs only in top-level pages,
   not in embedded frames (which are mostly ads and payment widgets).
 - **`data_collection_permissions: none` (Firefox):** we declare to Mozilla

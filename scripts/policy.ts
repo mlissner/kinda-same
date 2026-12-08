@@ -7,6 +7,7 @@
  */
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
+import { ALL_SENSITIVE_DOMAINS, excludeGlobs, excludeMatches } from '../src/core/sensitive.ts';
 import { CONTENT_MATCHES, manifest, PERMISSIONS } from './manifest.ts';
 
 const failures: string[] = [];
@@ -45,6 +46,25 @@ for (const browser of ['chrome', 'firefox'] as const) {
   const m = manifest(browser, '0.0.0');
   for (const key of Object.keys(m)) {
     if (!ALLOWED_KEYS.has(key)) fail(`Manifest key "${key}" (${browser}) is not on the reviewed list in scripts/policy.ts. See AGENTS.md.`);
+  }
+}
+
+// 2b. The content script is excluded from banks, email and enterprise tools
+//     (src/core/sensitive.ts), in every browser's manifest, and the list
+//     hasn't been emptied. A maintainer decision; see AGENTS.md.
+const MIN_SENSITIVE_DOMAINS = 1000;
+if (ALL_SENSITIVE_DOMAINS.length < MIN_SENSITIVE_DOMAINS) {
+  fail(`src/core/sensitive.ts and src/core/banks.ts list ${ALL_SENSITIVE_DOMAINS.length} sites; expected at least ${MIN_SENSITIVE_DOMAINS}. Removing sites needs the maintainer's approval.`);
+}
+for (const browser of ['chrome', 'firefox'] as const) {
+  const scripts = manifest(browser, '0.0.0').content_scripts as { exclude_matches?: unknown; exclude_globs?: unknown }[];
+  for (const cs of scripts) {
+    if (JSON.stringify(cs.exclude_matches) !== JSON.stringify(excludeMatches())) {
+      fail(`A ${browser} content script doesn't exclude the sites in src/core/sensitive.ts. See AGENTS.md.`);
+    }
+    if (JSON.stringify(cs.exclude_globs) !== JSON.stringify(excludeGlobs())) {
+      fail(`A ${browser} content script doesn't exclude the hostname globs in src/core/sensitive.ts. See AGENTS.md.`);
+    }
   }
 }
 

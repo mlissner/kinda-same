@@ -45,7 +45,10 @@ Firefox reports it as corrupt. Open it and use the zip inside.
 ## How it works
 
 1. `src/content/index.ts` loads settings and decides whether to run on this
-   page (on/off, per-site list, checkout rule).
+   page (on/off, per-site list, checkout rule). On banks, government sites,
+   email and enterprise tools (`src/core/sensitive.ts`) it never starts at all; most
+   of those are also excluded in the manifest, so the browser doesn't even
+   inject it.
 2. `src/content/engine.ts` walks the page's text nodes and groups the ones
    inside the same block into "runs". Many sites split one price across
    elements (`<span>$</span><span>778</span><sup>99</sup>`); the run's joined
@@ -87,3 +90,18 @@ update the expected table in `test/round.test.ts` in the same commit.
 2. Add it as a fixture in `test/fixtures/` with `data-expect` attributes (see
    `test/fixtures/README.md`). Watch it fail.
 3. Fix the code until `npm run check` passes.
+
+## The list of bank websites
+
+`src/core/banks.ts` holds the websites of the 1,000 largest US banks by
+assets, and Kinda Same never runs on them. It is generated from the FDIC's
+public BankFind API:
+
+```sh
+node scripts/banks.ts
+```
+
+Run it by hand now and then (once a year is plenty), review the diff, and
+run `npm run check`. If a bank's listed website is really a brand's shopping
+site (BMW Bank lists `bmwusa.com`), add it to `SKIP` in the script so it
+isn't excluded.

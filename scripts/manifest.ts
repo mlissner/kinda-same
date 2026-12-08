@@ -6,6 +6,8 @@
  * and CI runs it. Read AGENTS.md before changing anything in this file.
  */
 
+import { excludeGlobs, excludeMatches } from '../src/core/sensitive.ts';
+
 export type Browser = 'chrome' | 'firefox';
 
 /** Firefox add-on ID. Never change it: AMO ties the listing to this. */
@@ -16,6 +18,14 @@ export const PERMISSIONS = ['storage'] as const;
 
 /** Pages the content script runs on. MUST be justified in PERMISSIONS.md. */
 export const CONTENT_MATCHES = ['https://*/*'] as const;
+
+/**
+ * Pages the content script must never run on: banks, email, and productivity
+ * and enterprise tools. Generated from src/core/sensitive.ts, which explains
+ * why. This only narrows CONTENT_MATCHES; it grants nothing.
+ */
+export const CONTENT_EXCLUDE_MATCHES: readonly string[] = excludeMatches();
+export const CONTENT_EXCLUDE_GLOBS: readonly string[] = excludeGlobs();
 
 /**
  * CSP for extension pages (the popup). Stricter than the browser defaults:
@@ -50,6 +60,8 @@ export function manifest(browser: Browser, version: string): Record<string, unkn
     content_scripts: [
       {
         matches: [...CONTENT_MATCHES],
+        exclude_matches: [...CONTENT_EXCLUDE_MATCHES],
+        exclude_globs: [...CONTENT_EXCLUDE_GLOBS],
         js: ['content.js'],
         run_at: 'document_idle',
         all_frames: false,
