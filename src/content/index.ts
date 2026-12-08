@@ -8,38 +8,50 @@
  * It answers exactly one message, from our own popup: "what site is this?".
  * That lets the popup offer "Disable on this site" without the `tabs` or
  * `activeTab` permission (see PERMISSIONS.md).
+ *
+ * On banks, email and productivity or enterprise tools it does nothing at
+ * all (see src/core/sensitive.ts). The manifest already keeps the browser
+ * from injecting it on the listed sites; this check also covers the
+ * heuristics a match pattern can't express.
  */
+import { isSensitiveHost } from '../core/sensitive.ts';
 import { HOSTNAME_REQUEST } from '../messages.ts';
 import { activeLevel, loadSettings } from '../settings.ts';
 import { Engine } from './engine.ts';
 
-const engine = new Engine(document.body ?? document.documentElement);
-let lastHref = location.href;
+// Checked once, before anything else runs. A page can't change its own
+// hostname without a full navigation, which reloads this script anyway.
+if (!isSensitiveHost(location.hostname)) start();
 
-async function apply(): Promise<void> {
-  const settings = await loadSettings();
-  engine.setLevel(activeLevel(settings, new URL(location.href)));
-}
+function start(): void {
+  const engine = new Engine(document.body ?? document.documentElement);
+  let lastHref = location.href;
 
-// Single-page apps change the URL without reloading. Content scripts can't
-// observe history.pushState, so check the URL once a second (a string compare;
-// negligible cost) so the checkout and per-site rules follow along.
-const URL_CHECK_MS = 1000;
-setInterval(() => {
-  if (location.href !== lastHref) {
-    lastHref = location.href;
-    void apply();
+  async function apply(): Promise<void> {
+    const settings = await loadSettings();
+    engine.setLevel(activeLevel(settings, new URL(location.href)));
   }
-}, URL_CHECK_MS);
 
-chrome.storage.onChanged.addListener((_changes, area) => {
-  if (area === 'sync') void apply();
-});
+  // Single-page apps change the URL without reloading. Content scripts can't
+  // observe history.pushState, so check the URL once a second (a string compare;
+  // negligible cost) so the checkout and per-site rules follow along.
+  const URL_CHECK_MS = 1000;
+  setInterval(() => {
+    if (location.href !== lastHref) {
+      lastHref = location.href;
+      void apply();
+    }
+  }, URL_CHECK_MS);
 
-chrome.runtime.onMessage.addListener((message: unknown, sender, sendResponse) => {
-  // Only our own extension can message a content script, but check anyway.
-  if (sender.id !== chrome.runtime.id || message !== HOSTNAME_REQUEST) return;
-  sendResponse(location.hostname);
-});
+  chrome.storage.onChanged.addListener((_changes, area) => {
+    if (area === 'sync') void apply();
+  });
 
-void apply();
+  chrome.runtime.onMessage.addListener((message: unknown, sender, sendResponse) => {
+    // Only our own extension can message a content script, but check anyway.
+    if (sender.id !== chrome.runtime.id || message !== HOSTNAME_REQUEST) return;
+    sendResponse(location.hostname);
+  });
+
+  void apply();
+}
