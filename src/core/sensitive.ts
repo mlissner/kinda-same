@@ -94,6 +94,16 @@ export const SENSITIVE_DOMAINS: readonly string[] = [
   'dynamics.com',
   'powerbi.com',
 
+  // --- Extension stores and their developer dashboards ---
+  // Nothing to round there, and an extension rewriting its own store
+  // listing or publisher dashboard is the last thing a maintainer or store
+  // reviewer should see. Chrome already blocks extensions on its store,
+  // but other Chromium browsers and Firefox don't all do the same.
+  'chromewebstore.google.com',
+  'chrome.google.com', // old store URLs and the developer dashboard (/webstore/devconsole)
+  'addons.mozilla.org', // Firefox Add-ons and its Developer Hub
+  'microsoftedge.microsoft.com', // Edge Add-ons
+
   // --- Cloud consoles and developer platforms ---
   'aws.amazon.com',
   'amazonaws.com',
