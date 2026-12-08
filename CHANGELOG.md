@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.0](https://github.com/mlissner/kinda-same/compare/v1.0.2...v1.1.0) (2026-12-08)
+
+
+### Features
+
+* never run on banks, government, email, or productivity and enterprise tools ([#18](https://github.com/mlissner/kinda-same/issues/18)) ([6fde902](https://github.com/mlissner/kinda-same/commit/6fde9027855fad0f2d523878876d3948c5aa3a38))
+
 ## [1.0.2](https://github.com/mlissner/kinda-same/compare/v1.0.1...v1.0.2) (2026-12-06)
 
 
