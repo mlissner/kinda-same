@@ -59,6 +59,12 @@ no expiring tokens) whose ID and private key are stored as secrets.
     re-run the failed job from the Actions tab.
   - A credential was revoked or deleted. See STORE-SETUP.md to create a
     new one.
+  - Chrome says `PUBLISHER_CONDITION_NOT_MET` (for example
+    `MISSING_CONTACT_EMAIL` or `UNVERIFIED_CONTACT_EMAIL`): the publisher
+    account is missing something. The upload itself succeeded and is
+    waiting as a draft. Fix the account in the dashboard (see
+    STORE-SETUP.md, step 3), then open the item and click **Submit for
+    review**. No new release is needed.
 - **Re-publish without a new version:** stores reject a version number
   they've already seen. Fix forward with a `fix:` commit and a new release.
 - **Pull a bad release:** use each store's dashboard. Chrome's dashboard can
