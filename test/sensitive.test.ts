@@ -29,6 +29,11 @@ describe('isSensitiveHost', () => {
     'www.notion.so',
     'github.com',
     'console.example.com',
+    // Extension stores and developer dashboards
+    'chromewebstore.google.com',
+    'chrome.google.com', // /webstore/devconsole
+    'addons.mozilla.org',
+    'microsoftedge.microsoft.com',
     'intranet.example.com',
     // Banks and finance
     'www.chase.com',

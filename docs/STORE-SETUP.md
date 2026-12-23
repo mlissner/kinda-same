@@ -42,15 +42,20 @@ Firefox takes its icon from the extension itself.
    extension, answer **non-trader**. Traders must publish their name,
    address, email and phone number on the listing. Once the publisher
    exists, the dashboard shows your **publisher ID**.
-3. Make sure the dashboard is switched to that publisher (top left), not
+3. On the publisher's **Account** page, enter a **contact email**, save, and
+   click the verification link Google emails to it. Without a verified
+   contact email the store accepts uploads but refuses to publish them: the
+   API fails with `PUBLISHER_CONDITION_NOT_MET` (`MISSING_CONTACT_EMAIL`,
+   `UNVERIFIED_CONTACT_EMAIL`), and the upload is left as a draft.
+4. Make sure the dashboard is switched to that publisher (top left), not
    your personal account, then click **New item** and upload
    `kinda-same-chrome-X.Y.Z.zip`. If the item ends up under the wrong
    account, transfer it to the publisher from the item's settings; the item
    ID doesn't change.
-4. Fill in the **Store listing** tab using [Listing text](#listing-text)
+5. Fill in the **Store listing** tab using [Listing text](#listing-text)
    below. Category: **Shopping**. Upload the store icon, the three
    screenshots and both promo tiles listed above.
-5. Fill in the **Privacy** tab:
+6. Fill in the **Privacy** tab:
    - **Single purpose:** Rounds prices displayed on web pages to round
      numbers, so small price differences are easier to ignore while shopping.
    - **`storage` justification:** Saves the user's four settings (on/off,
@@ -59,20 +64,20 @@ Firefox takes its icon from the extension itself.
    - **Host permission justification** (content script on `https://*/*`):
      Prices appear on any shopping, travel or classifieds site, so the
      content script must run on every https page to find and round them. It
-     is excluded from banks, government sites, email and enterprise tools. It changes only the
-     text of money amounts, makes no network requests, and sends no data
-     anywhere.
+     is excluded from banks, government sites, email and enterprise tools.
+     It changes only the text of money amounts, makes no network requests,
+     and sends no data anywhere.
    - **Remote code:** No, I am not using remote code.
    - **Data usage:** check none of the data types, and certify all three
      disclosures.
    - **Privacy policy URL:**
      `https://github.com/mlissner/kinda-same/blob/main/PRIVACY.md`
-6. Submit for review. Chrome warns about "Broad Host Permissions" and says
+7. Submit for review. Chrome warns about "Broad Host Permissions" and says
    the review may take longer. That's expected: rounding prices on every
    site needs access to every site, and `activeTab` or a list of sites
    can't do that (see PERMISSIONS.md). Submit anyway; the host permission
    justification above is what the reviewer reads.
-7. Note the **item ID** (in the item's URL) and the **publisher ID** from
+8. Note the **item ID** (in the item's URL) and the **publisher ID** from
    step 2.
 
 ### 2. API access (keyless; nothing expires, nothing to leak)
