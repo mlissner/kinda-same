@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.1](https://github.com/mlissner/kinda-same/compare/v1.1.0...v1.1.1) (2026-12-23)
+
+
+### Bug Fixes
+
+* don't run on extension stores; store publishing lessons ([#20](https://github.com/mlissner/kinda-same/issues/20)) ([c4d73c2](https://github.com/mlissner/kinda-same/commit/c4d73c2283205ec76f09868d11a88b6841bd2522))
+
 ## [1.1.0](https://github.com/mlissner/kinda-same/compare/v1.0.2...v1.1.0) (2026-12-08)
 
 
