@@ -107,10 +107,11 @@ export const SENSITIVE_DOMAINS: readonly string[] = [
   // --- Social media and messaging ---
   // Maintainer decision: people's own posts, messages and conversations,
   // not shops. This includes in-app shopping (Instagram and TikTok Shop,
-  // Pinterest pins) on purpose. The one exception is Facebook Marketplace:
-  // see SENSITIVE_PATH_EXCEPTIONS.
-  'facebook.com',
-  'fb.com',
+  // Pinterest pins) on purpose.
+  // Facebook is NOT listed, so Marketplace keeps rounding: also the
+  // maintainer's call. Excluding only the rest of Facebook would mean
+  // loading the script on all of it and filtering by path, which they
+  // rejected. Messenger (messenger.com) is still listed.
   'messenger.com',
   'instagram.com',
   'threads.net',
@@ -448,23 +449,6 @@ export const SENSITIVE_FIRST_LABELS: readonly string[] = [
   'ebanking',
 ];
 
-/**
- * Listed sites where a few paths are shops, not the user's own records, and
- * should still round. Maintainer decision: Facebook Marketplace keeps working
- * while the rest of Facebook is left alone. Adding an entry here loosens the
- * list, so it needs the maintainer's approval (see AGENTS.md).
- *
- * A manifest pattern can't say "all of facebook.com except /marketplace",
- * and Facebook is a single-page app: moving from the feed to Marketplace
- * doesn't reload the page, so the browser wouldn't inject the script there.
- * So these domains are left out of the manifest's exclude_matches, and the
- * content script checks the path itself on every URL change, staying idle
- * (no DOM reads, no writes) everywhere else on the site.
- */
-export const SENSITIVE_PATH_EXCEPTIONS: Readonly<Record<string, readonly string[]>> = {
-  'facebook.com': ['/marketplace'],
-};
-
 function normalize(hostname: string): string {
   return hostname.toLowerCase().replace(/\.$/, '');
 }
@@ -501,36 +485,10 @@ export function isSensitiveHost(hostname: string): boolean {
     .some((l) => CREDIT_UNION_LABEL.test(l) || SENSITIVE_LABEL_PARTS.some((p) => l.includes(p)));
 }
 
-/**
- * Should Kinda Same stay idle on this page? Like isSensitiveHost(), except
- * for the paths in SENSITIVE_PATH_EXCEPTIONS.
- */
-export function isSensitivePage(url: URL): boolean {
-  if (!isSensitiveHost(url.hostname)) return false;
-  const host = normalize(url.hostname);
-  const path = url.pathname.toLowerCase();
-  return !Object.entries(SENSITIVE_PATH_EXCEPTIONS).some(
-    ([domain, paths]) => covers(domain, host) && paths.some((p) => path === p || path.startsWith(`${p}/`)),
-  );
-}
-
-/**
- * Could some page on this host still round? False means the content script
- * can stop for good, because nothing on the host ever will.
- */
-export function hasPathExceptions(hostname: string): boolean {
-  const host = normalize(hostname);
-  return Object.keys(SENSITIVE_PATH_EXCEPTIONS).some((d) => covers(d, host));
-}
-
-/**
- * The manifest's `exclude_matches`: each listed host and its subdomains,
- * except the hosts in SENSITIVE_PATH_EXCEPTIONS, which the content script
- * filters by path at run time.
- */
+/** The manifest's `exclude_matches`: each listed host and its subdomains. */
 export function excludeMatches(): string[] {
   // "*.example.com" matches example.com itself too, in Chrome and Firefox.
-  return ALL_SENSITIVE_DOMAINS.filter((d) => !Object.keys(SENSITIVE_PATH_EXCEPTIONS).includes(d)).map((d) => `https://*.${d}/*`);
+  return ALL_SENSITIVE_DOMAINS.map((d) => `https://*.${d}/*`);
 }
 
 /**
