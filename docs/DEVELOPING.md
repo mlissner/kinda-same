@@ -46,7 +46,8 @@ Firefox reports it as corrupt. Open it and use the zip inside.
 
 1. `src/content/index.ts` loads settings and decides whether to run on this
    page (on/off, per-site list, checkout rule). On banks, government sites,
-   email and enterprise tools (`src/core/sensitive.ts`) it never starts at all; most
+   email, social media and enterprise tools (`src/core/sensitive.ts`) it never
+   starts at all; most
    of those are also excluded in the manifest, so the browser doesn't even
    inject it.
 2. `src/content/engine.ts` walks the page's text nodes and groups the ones
