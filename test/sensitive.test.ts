@@ -35,6 +35,17 @@ describe('isSensitiveHost', () => {
     'addons.mozilla.org',
     'microsoftedge.microsoft.com',
     'intranet.example.com',
+    // Social media and messaging
+    'www.instagram.com',
+    'x.com',
+    'twitter.com',
+    'www.linkedin.com',
+    'old.reddit.com',
+    'www.tiktok.com',
+    'bsky.app',
+    'discord.com',
+    'web.whatsapp.com',
+    'www.youtube.com',
     // Banks and finance
     'www.chase.com',
     'secure.chase.com',
@@ -88,6 +99,7 @@ describe('isSensitiveHost', () => {
     'www.airbnb.com',
     'www.government-surplus-store.com', // "gov" only as a whole suffix
     'www.gov.com',
+    'www.facebook.com', // maintainer's call: Marketplace keeps rounding
   ])('still runs on %s', (host) => {
     expect(isSensitiveHost(host)).toBe(false);
   });

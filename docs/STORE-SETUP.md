@@ -64,7 +64,8 @@ Firefox takes its icon from the extension itself.
    - **Host permission justification** (content script on `https://*/*`):
      Prices appear on any shopping, travel or classifieds site, so the
      content script must run on every https page to find and round them. It
-     is excluded from banks, government sites, email and enterprise tools.
+     is excluded from banks, government sites, email, social media and
+     enterprise tools.
      It changes only the text of money amounts, makes no network requests,
      and sends no data anywhere.
    - **Remote code:** No, I am not using remote code.

@@ -1,6 +1,6 @@
 /**
  * Sites where Kinda Same must never run: banks and other financial accounts,
- * government sites, email, and productivity or enterprise tools.
+ * government sites, email, social media, and productivity or enterprise tools.
  *
  * Why: on these sites the numbers are your real balances, invoices, payroll,
  * cloud bills and messages. Rounding them is not "comparison shopping", it is
@@ -103,6 +103,39 @@ export const SENSITIVE_DOMAINS: readonly string[] = [
   'chrome.google.com', // old store URLs and the developer dashboard (/webstore/devconsole)
   'addons.mozilla.org', // Firefox Add-ons and its Developer Hub
   'microsoftedge.microsoft.com', // Edge Add-ons
+
+  // --- Social media and messaging ---
+  // Maintainer decision: people's own posts, messages and conversations,
+  // not shops. This includes in-app shopping (Instagram and TikTok Shop,
+  // Pinterest pins) on purpose.
+  // Facebook is NOT listed, so Marketplace keeps rounding: also the
+  // maintainer's call. Excluding only the rest of Facebook would mean
+  // loading the script on all of it and filtering by path, which they
+  // rejected. Messenger (messenger.com) is still listed.
+  'messenger.com',
+  'instagram.com',
+  'threads.net',
+  'threads.com',
+  'whatsapp.com',
+  'x.com',
+  'twitter.com',
+  'linkedin.com',
+  'reddit.com',
+  'tiktok.com',
+  'snapchat.com',
+  'pinterest.com',
+  'tumblr.com',
+  'bsky.app',
+  'mastodon.social',
+  'mastodon.online',
+  'discord.com',
+  'telegram.org', // web.telegram.org
+  'nextdoor.com',
+  'quora.com',
+  'youtube.com',
+  'truthsocial.com',
+  'vk.com',
+  'weibo.com',
 
   // --- Cloud consoles and developer platforms ---
   'aws.amazon.com',
