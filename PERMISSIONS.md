@@ -87,7 +87,9 @@ These aren't permissions, but they're part of the same contract:
 - **`exclude_matches`:** the content script is never injected on banks and
   other financial accounts, government sites (all of `.gov` and `.mil`,
   and government domains like `gov.uk` and `canada.ca`), email, social
-  media (Facebook, Instagram, X, Reddit, TikTok and so on), or
+  media (Facebook, Instagram, X, Reddit, TikTok and so on; Facebook
+  Marketplace still rounds, so facebook.com is filtered by path in the
+  content script instead of here), or
   productivity and enterprise tools (Gmail, Outlook, Microsoft 365, AWS
   and other cloud consoles, Slack, Salesforce, payroll and accounting tools,
   and so on). The list lives in

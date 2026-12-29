@@ -1,7 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { manifest } from '../scripts/manifest.ts';
 import { US_BANK_DOMAINS } from '../src/core/banks.ts';
-import { ALL_SENSITIVE_DOMAINS, excludeGlobs, excludeMatches, isSensitiveHost, SENSITIVE_DOMAINS } from '../src/core/sensitive.ts';
+import {
+  ALL_SENSITIVE_DOMAINS,
+  excludeGlobs,
+  excludeMatches,
+  hasPathExceptions,
+  isSensitiveHost,
+  isSensitivePage,
+  SENSITIVE_DOMAINS,
+  SENSITIVE_PATH_EXCEPTIONS,
+} from '../src/core/sensitive.ts';
 
 // Maintainer decision: Kinda Same never runs on banks, email, or productivity
 // and enterprise tools. Don't remove cases from the "never runs" list
@@ -105,6 +114,47 @@ describe('isSensitiveHost', () => {
   });
 });
 
+// Maintainer decision: Facebook Marketplace rounds; the rest of Facebook
+// doesn't. Adding an exception needs the maintainer's approval.
+describe('isSensitivePage', () => {
+  it('allows only the listed path exceptions', () => {
+    expect(SENSITIVE_PATH_EXCEPTIONS).toEqual({ 'facebook.com': ['/marketplace'] });
+  });
+
+  it.each([
+    'https://www.facebook.com/marketplace',
+    'https://www.facebook.com/marketplace/',
+    'https://www.facebook.com/marketplace/item/123456789/',
+    'https://www.facebook.com/marketplace/sanfrancisco/search?query=bike',
+    'https://m.facebook.com/marketplace/',
+    'https://www.facebook.com/Marketplace/',
+    'https://www.amazon.com/dp/B000',
+  ])('rounds on %s', (url) => {
+    expect(isSensitivePage(new URL(url))).toBe(false);
+  });
+
+  it.each([
+    'https://www.facebook.com/',
+    'https://www.facebook.com/messages/t/123',
+    'https://www.facebook.com/marketplacefan', // a profile, not Marketplace
+    'https://www.facebook.com/groups/123/?ref=marketplace',
+    'https://www.facebook.com/someone/posts/marketplace',
+    'https://www.instagram.com/marketplace/',
+    'https://fb.com/marketplace/', // only facebook.com has the exception
+    'https://www.chase.com/marketplace/',
+    'https://mail.google.com/marketplace/',
+  ])('stays idle on %s', (url) => {
+    expect(isSensitivePage(new URL(url))).toBe(true);
+  });
+
+  it('tells the content script which hosts can still round somewhere', () => {
+    expect(hasPathExceptions('www.facebook.com')).toBe(true);
+    expect(hasPathExceptions('facebook.com')).toBe(true);
+    expect(hasPathExceptions('www.instagram.com')).toBe(false);
+    expect(hasPathExceptions('notfacebook.com')).toBe(false);
+  });
+});
+
 describe('SENSITIVE_DOMAINS', () => {
   it('holds only plain, lowercase hostnames with no duplicates', () => {
     for (const d of SENSITIVE_DOMAINS) expect(d).toMatch(/^[a-z0-9-]+(\.[a-z0-9-]+)*$/);
@@ -143,5 +193,8 @@ describe('manifest exclude_matches', () => {
     expect(cs?.exclude_matches).toContain('https://*.chase.com/*');
     expect(cs?.exclude_matches).toContain('https://*.aws.amazon.com/*');
     expect(cs?.exclude_matches).toContain('https://*.gov/*');
+    expect(cs?.exclude_matches).toContain('https://*.instagram.com/*');
+    // Filtered by path at run time instead (Marketplace).
+    expect(cs?.exclude_matches).not.toContain('https://*.facebook.com/*');
   });
 });

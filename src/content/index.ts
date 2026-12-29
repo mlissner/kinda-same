@@ -13,15 +13,19 @@
  * all (see src/core/sensitive.ts). The manifest already keeps the browser
  * from injecting it on the listed sites; this check also covers the
  * heuristics a match pattern can't express.
+ *
+ * A few listed sites have paths that still round (Facebook Marketplace; see
+ * SENSITIVE_PATH_EXCEPTIONS). There the script loads but stays idle until
+ * the URL reaches one of those paths, and restores the page when it leaves.
  */
-import { isSensitiveHost } from '../core/sensitive.ts';
+import { hasPathExceptions, isSensitiveHost, isSensitivePage } from '../core/sensitive.ts';
 import { HOSTNAME_REQUEST } from '../messages.ts';
 import { activeLevel, loadSettings } from '../settings.ts';
 import { Engine } from './engine.ts';
 
 // Checked once, before anything else runs. A page can't change its own
 // hostname without a full navigation, which reloads this script anyway.
-if (!isSensitiveHost(location.hostname)) start();
+if (!isSensitiveHost(location.hostname) || hasPathExceptions(location.hostname)) start();
 
 function start(): void {
   const engine = new Engine(document.body ?? document.documentElement);
@@ -29,7 +33,9 @@ function start(): void {
 
   async function apply(): Promise<void> {
     const settings = await loadSettings();
-    engine.setLevel(activeLevel(settings, new URL(location.href)));
+    // Read the URL after the await, so a navigation during it isn't missed.
+    const url = new URL(location.href);
+    engine.setLevel(isSensitivePage(url) ? null : activeLevel(settings, url));
   }
 
   // Single-page apps change the URL without reloading. Content scripts can't
@@ -50,6 +56,8 @@ function start(): void {
   chrome.runtime.onMessage.addListener((message: unknown, sender, sendResponse) => {
     // Only our own extension can message a content script, but check anyway.
     if (sender.id !== chrome.runtime.id || message !== HOSTNAME_REQUEST) return;
+    // No answer on a sensitive page, so the popup hides "Turn off here".
+    if (isSensitivePage(new URL(location.href))) return;
     sendResponse(location.hostname);
   });
 
