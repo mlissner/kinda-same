@@ -138,10 +138,11 @@ harms every user, so these rules are the strictest in the file.
 - Price ranges ("$10–$20", "$10 to $20") **MUST** be left untouched. This was
   the maintainer's explicit decision.
 - The extension **MUST NOT** run on banks and other financial accounts,
-  government sites (`.gov` and equivalents), email, or productivity and enterprise tools (Gmail, Outlook, AWS, Slack,
-  ...). This was the maintainer's explicit decision. `src/core/sensitive.ts`
-  holds the list (which becomes the manifest's `exclude_matches`) and the
-  hostname heuristics. Adding sites to it is always fine and needs no
+  government sites (`.gov` and equivalents), email, social media, or
+  productivity and enterprise tools (Gmail, Outlook, AWS, Slack, ...). This
+  was the maintainer's explicit decision. `src/core/sensitive.ts` holds the
+  list (which becomes the manifest's `exclude_matches`) and the hostname
+  heuristics. Adding sites to it is always fine and needs no
   approval; removing a site or loosening a heuristic needs the maintainer's.
   Never list a whole shopping domain (`amazon.com`, `google.com`): list the
   tool's own host (`aws.amazon.com`, `mail.google.com`).

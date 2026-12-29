@@ -65,10 +65,10 @@ $802 also shows as $800. A more expensive item never shows as cheaper than a
 less expensive one.
 
 It never runs on banks and other financial sites, government sites (`.gov`
-and their equivalents abroad), email, or work tools like Google Docs,
-Microsoft 365, AWS, Slack or Salesforce. Numbers there are your own money
-and records, not prices to compare, so the browser doesn't even load
-Kinda Same on them.
+and their equivalents abroad), email, social media, or work tools like
+Google Docs, Microsoft 365, AWS, Slack or Salesforce. Numbers there are
+your own money and records, not prices to compare, so the browser doesn't
+even load Kinda Same on them.
 
 It deliberately leaves some things alone: price ranges ("$10–$20"),
 abbreviated amounts ("$1.2M"), numbers without a currency sign, text you're
